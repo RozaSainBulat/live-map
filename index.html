@@ -148,7 +148,7 @@ let seen=false;try{seen=localStorage.getItem("rtn1_seen")==="1"}catch(e){}
 function tryHint(){if(seen||hinted)return;const ctr=map.getCenter();let best=null,bd=1e18;D.points.forEach(q=>{const m=mk[q.code];if(!m||!m._icon||!document.body.contains(m._icon)||q.storage||!q.exact)return;const d=Math.pow(q.lat-ctr.lat,2)+Math.pow(q.lon-ctr.lng,2);if(d<bd){bd=d;best=q}});
 if(best){hinted=mk[best.code];hinted.bindTooltip(T[lang].hint,{permanent:true,direction:"top",className:"hint",offset:[0,-10]}).openTooltip()}}
 if(!seen){setTimeout(tryHint,900);map.on("moveend zoomend",()=>setTimeout(tryHint,300))}
-function go(){const c=location.hash.slice(1);if(mk[c]){document.getElementById("mapwrap").scrollIntoView();map.setView(mk[c].getLatLng(),6);mk[c].openPopup()}}go();addEventListener("hashchange",go)});
+function go(){const c=location.hash.slice(1),m=mk[c];if(!m)return;const o=(window.ALLM||[]).find(a=>a.m===m);if(o&&!map.hasLayer(o.l)){setP(o.p.pk,true,true);window.renderGroups()}document.getElementById("mapwrap").scrollIntoView();map.setView(m.getLatLng(),6,{animate:false});if(o&&o.l.zoomToShowLayer)o.l.zoomToShowLayer(m,()=>m.openPopup());else m.openPopup()}go();addEventListener("hashchange",go)});
 function upd(){const v=id=>document.getElementById(id).value.trim();const c=v("c"),em=c.includes("@");document.getElementById("subgo").href="https://wa.me/"+WA+"?text="+encodeURIComponent("WEEKLY "+(em?"2":"1")+", "+(em?c+", ":"")+v("p")+", "+v("pr")+", "+v("pc")+", "+v("d")+(v("n")?" ("+v("n")+")":""))}
 document.querySelectorAll("#sub input,#sub select").forEach(i=>i.oninput=upd);upd();
 </script></body></html>
